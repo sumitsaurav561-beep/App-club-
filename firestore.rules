@@ -1,0 +1,151 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidPackId(packId) {
+      return packId is string && packId in ['neon', 'glass', 'minimal', 'gold', 'retro', 'custom'];
+    }
+
+    function isValidSourceType(sourceType) {
+      return sourceType is string && sourceType in ['original', 'glyph', 'monogram', 'photo'];
+    }
+
+    function isValidShapeId(shapeId) {
+      return shapeId is string && shapeId in ['squircle', 'circle', 'rounded', 'hexagon', 'teardrop', 'diamond', 'shield'];
+    }
+
+    function isValidFrameId(frameId) {
+      return frameId is string && frameId in ['none', 'neon_glow', 'double_ring', 'gold_trim', 'glass_bevel', 'retro_pixel', 'dashed'];
+    }
+
+    function isValidAppCustomization(data) {
+      return data.userId is string && data.userId == request.auth.uid && data.userId.size() <= 128 &&
+             data.packageName is string && data.packageName.size() >= 1 && data.packageName.size() <= 150 &&
+             data.customLabel is string && data.customLabel.size() >= 1 && data.customLabel.size() <= 40 &&
+             isValidPackId(data.packId) &&
+             isValidSourceType(data.sourceType) &&
+             data.glyphId is string && data.glyphId.size() <= 64 &&
+             data.monogramText is string && data.monogramText.size() <= 4 &&
+             (!('photoBase64' in data) || data.photoBase64 == null || (data.photoBase64 is string && data.photoBase64.size() <= 60000)) &&
+             isValidShapeId(data.shapeId) &&
+             isValidFrameId(data.frameId) &&
+             data.bgStartColor is int &&
+             data.bgEndColor is int &&
+             data.foregroundTint is int &&
+             data.iconScale is number && data.iconScale >= 0.4 && data.iconScale <= 1.2;
+    }
+
+    function isValidStudioPreset(data) {
+      return data.userId is string && data.userId == request.auth.uid && data.userId.size() <= 128 &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 40 &&
+             isValidPackId(data.packId) &&
+             isValidShapeId(data.shapeId) &&
+             isValidFrameId(data.frameId) &&
+             data.bgStartColor is int &&
+             data.bgEndColor is int &&
+             data.foregroundTint is int &&
+             data.iconScale is number && data.iconScale >= 0.4 && data.iconScale <= 1.2;
+    }
+
+    match /users/{userId}/appCustomizations/{docId} {
+      allow get: if isOwner(userId) && isValidId(docId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(docId) &&
+                       isValidAppCustomization(incoming()) &&
+                       incoming().keys().hasAll([
+                         'userId', 'packageName', 'customLabel', 'packId', 'sourceType',
+                         'glyphId', 'monogramText', 'shapeId', 'frameId',
+                         'bgStartColor', 'bgEndColor', 'foregroundTint', 'iconScale',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'packageName', 'customLabel', 'packId', 'sourceType',
+                         'glyphId', 'monogramText', 'photoBase64', 'shapeId', 'frameId',
+                         'bgStartColor', 'bgEndColor', 'foregroundTint', 'iconScale',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time;
+
+      allow update: if isSignedIn() &&
+                       isValidAppCustomization(incoming()) &&
+                       isOwner(userId) &&
+                       isValidId(docId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().packageName == existing().packageName &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'customLabel', 'packId', 'sourceType', 'glyphId', 'monogramText',
+                         'photoBase64', 'shapeId', 'frameId', 'bgStartColor', 'bgEndColor',
+                         'foregroundTint', 'iconScale', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(docId);
+    }
+
+    match /users/{userId}/studioPresets/{presetId} {
+      allow get: if isOwner(userId) && isValidId(presetId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(presetId) &&
+                       isValidStudioPreset(incoming()) &&
+                       incoming().keys().hasAll([
+                         'userId', 'name', 'packId', 'shapeId', 'frameId',
+                         'bgStartColor', 'bgEndColor', 'foregroundTint', 'iconScale',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'name', 'packId', 'shapeId', 'frameId',
+                         'bgStartColor', 'bgEndColor', 'foregroundTint', 'iconScale',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time;
+
+      allow update: if isSignedIn() &&
+                       isValidStudioPreset(incoming()) &&
+                       isOwner(userId) &&
+                       isValidId(presetId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'name', 'packId', 'shapeId', 'frameId',
+                         'bgStartColor', 'bgEndColor', 'foregroundTint', 'iconScale',
+                         'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(presetId);
+    }
+  }
+}

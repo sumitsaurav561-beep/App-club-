@@ -1,0 +1,6 @@
+{
+  "name": "IconCraft",
+  "description": "Vibrant Android app icon studio and styled app drawer with Home Screen shortcuts, 5 style packs, gallery photo icons, and cloud sync.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

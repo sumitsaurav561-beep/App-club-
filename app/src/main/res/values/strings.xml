@@ -1,0 +1,17 @@
+<resources>
+    <string name="app_name">IconCraft</string>
+    <string name="tagline">Redesign every app on your phone</string>
+    <string name="sign_in_with_google">Sign in with Google</string>
+    <string name="sign_out">Sign out</string>
+    <string name="tab_drawer">Apps</string>
+    <string name="tab_packs">Style Packs</string>
+    <string name="tab_saved">Saved</string>
+    <string name="search_apps_hint">Search installed apps…</string>
+    <string name="action_save_and_pin">Save &amp; Pin to Home Screen</string>
+    <string name="action_save_drawer">Save to Drawer Only</string>
+    <string name="action_launch_app">Launch App</string>
+    <string name="action_edit_studio">Customize Icon</string>
+    <string name="action_pin_shortcut">Pin to Home Screen</string>
+    <string name="action_reset_icon">Reset to Original</string>
+    <string name="setup_continue">Enter IconCraft Studio</string>
+</resources>

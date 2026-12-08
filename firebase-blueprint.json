@@ -1,0 +1,177 @@
+{
+  "entities": {
+    "AppCustomization": {
+      "title": "AppCustomization",
+      "description": "Custom styled icon and label configuration applied to an installed Android app, synced per user.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated owner Firebase UID"
+        },
+        "packageName": {
+          "type": "string",
+          "description": "Installed Android package name (e.g., com.example.app)"
+        },
+        "customLabel": {
+          "type": "string",
+          "description": "Custom display label for the styled drawer and pinned Home Screen shortcut"
+        },
+        "packId": {
+          "type": "string",
+          "enum": ["neon", "glass", "minimal", "gold", "retro", "custom"],
+          "description": "Curated icon style pack identifier"
+        },
+        "sourceType": {
+          "type": "string",
+          "enum": ["original", "glyph", "monogram", "photo"],
+          "description": "Source visual type rendered inside the icon"
+        },
+        "glyphId": {
+          "type": "string",
+          "description": "Curated vector glyph identifier when sourceType is glyph"
+        },
+        "monogramText": {
+          "type": "string",
+          "description": "1-3 character monogram text when sourceType is monogram"
+        },
+        "photoBase64": {
+          "type": "string",
+          "description": "Optional compressed thumbnail encoded as base64 when sourceType is photo"
+        },
+        "shapeId": {
+          "type": "string",
+          "enum": ["squircle", "circle", "rounded", "hexagon", "teardrop", "diamond", "shield"],
+          "description": "Outer mask shape for the custom icon"
+        },
+        "frameId": {
+          "type": "string",
+          "enum": ["none", "neon_glow", "double_ring", "gold_trim", "glass_bevel", "retro_pixel", "dashed"],
+          "description": "Decorative frame or glow treatment"
+        },
+        "bgStartColor": {
+          "type": "integer",
+          "description": "ARGB start color of the icon background gradient"
+        },
+        "bgEndColor": {
+          "type": "integer",
+          "description": "ARGB end color of the icon background gradient"
+        },
+        "foregroundTint": {
+          "type": "integer",
+          "description": "ARGB tint for the foreground glyph/monogram/icon (0 means untinted)"
+        },
+        "iconScale": {
+          "type": "number",
+          "description": "Foreground scale factor between 0.4 and 1.2"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() upon creation"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on every write"
+        }
+      },
+      "required": [
+        "userId",
+        "packageName",
+        "customLabel",
+        "packId",
+        "sourceType",
+        "glyphId",
+        "monogramText",
+        "shapeId",
+        "frameId",
+        "bgStartColor",
+        "bgEndColor",
+        "foregroundTint",
+        "iconScale",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "StudioPreset": {
+      "title": "StudioPreset",
+      "description": "Reusable user-crafted icon theme preset that can be applied to any installed app.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated owner Firebase UID"
+        },
+        "name": {
+          "type": "string",
+          "description": "User-defined preset name"
+        },
+        "packId": {
+          "type": "string",
+          "enum": ["neon", "glass", "minimal", "gold", "retro", "custom"],
+          "description": "Base style pack identifier"
+        },
+        "shapeId": {
+          "type": "string",
+          "enum": ["squircle", "circle", "rounded", "hexagon", "teardrop", "diamond", "shield"],
+          "description": "Preset icon shape"
+        },
+        "frameId": {
+          "type": "string",
+          "enum": ["none", "neon_glow", "double_ring", "gold_trim", "glass_bevel", "retro_pixel", "dashed"],
+          "description": "Preset frame style"
+        },
+        "bgStartColor": {
+          "type": "integer",
+          "description": "ARGB start color of the background gradient"
+        },
+        "bgEndColor": {
+          "type": "integer",
+          "description": "ARGB end color of the background gradient"
+        },
+        "foregroundTint": {
+          "type": "integer",
+          "description": "ARGB foreground tint color"
+        },
+        "iconScale": {
+          "type": "number",
+          "description": "Foreground scale factor between 0.4 and 1.2"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() upon creation"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on every write"
+        }
+      },
+      "required": [
+        "userId",
+        "name",
+        "packId",
+        "shapeId",
+        "frameId",
+        "bgStartColor",
+        "bgEndColor",
+        "foregroundTint",
+        "iconScale",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/appCustomizations/{docId}": {
+      "schema": { "$ref": "#/entities/AppCustomization" },
+      "description": "Per-user customized app icon definitions keyed by sanitized Android package name"
+    },
+    "/users/{userId}/studioPresets/{presetId}": {
+      "schema": { "$ref": "#/entities/StudioPreset" },
+      "description": "Per-user saved reusable icon style presets"
+    }
+  }
+}
